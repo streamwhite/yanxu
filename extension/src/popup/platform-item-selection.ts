@@ -21,17 +21,17 @@ export async function loadPlatformItemSelectionEntries(
 
 function createItemCheckbox(entry: PlatformItemSelectionEntry): HTMLDivElement {
 	const row = document.createElement("div");
-	row.className = "form-check mb-1";
+	row.className = "flex items-center gap-2 py-0.5";
 
 	const input = document.createElement("input");
 	input.type = "checkbox";
-	input.className = `form-check-input ${CHECKBOX_CLASS}`;
+	input.className = `size-4 accent-primary ${CHECKBOX_CLASS}`;
 	input.id = `platformItem${String(entry.itemIndex)}`;
 	input.checked = true;
 	input.dataset.itemIndex = String(entry.itemIndex);
 
 	const label = document.createElement("label");
-	label.className = "form-check-label small";
+	label.className = "text-sm";
 	label.htmlFor = input.id;
 	label.textContent = entry.name;
 
@@ -47,7 +47,7 @@ export function renderPlatformItemSelectionList(
 	container.replaceChildren();
 	if (entries.length === 0) {
 		const empty = document.createElement("p");
-		empty.className = "small text-muted mb-0";
+		empty.className = "text-sm text-muted-foreground";
 		empty.textContent = `没有 ${PLATFORM_TAB_LABELS[platform]} 条目。`;
 		container.append(empty);
 		return;

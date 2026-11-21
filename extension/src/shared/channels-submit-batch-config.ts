@@ -1,7 +1,3 @@
-export const STORAGE_KEY_CHANNELS_SUBMIT_BATCH_SIZE = "channelsSubmitBatchSize" as const;
-export const STORAGE_KEY_CHANNELS_SUBMIT_BATCH_INTERVAL_SECONDS =
-	"channelsSubmitBatchIntervalSeconds" as const;
-
 export const DEFAULT_CHANNELS_SUBMIT_BATCH_SIZE = 4 as const;
 export const MIN_CHANNELS_SUBMIT_BATCH_SIZE = 1 as const;
 export const MAX_CHANNELS_SUBMIT_BATCH_SIZE = 20 as const;

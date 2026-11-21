@@ -7,7 +7,7 @@
 			"request": "launch",
 			"url": "https://member.bilibili.com/",
 			"userDataDir": "${workspaceFolder}/.vscode/chrome-profile-dev",
-			"runtimeArgs": ["--load-extension=${workspaceFolder}/extension"]
+			"runtimeArgs": ["--load-extension=${workspaceFolder}/.output/chrome-mv3"]
 		}
 	]
 }

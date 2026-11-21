@@ -7,13 +7,13 @@ export const PopupOutcomeVariant = {
 
 export type PopupOutcomeVariant = (typeof PopupOutcomeVariant)[keyof typeof PopupOutcomeVariant];
 
-const ALERT_BASE_CLASS = "alert small mb-0 mt-3" as const;
+const ALERT_BASE_CLASS = "rounded-lg border px-3 py-2 text-sm" as const;
 
 const ALERT_VARIANT_CLASS: Record<PopupOutcomeVariant, string> = {
-	[PopupOutcomeVariant.Info]: "alert-info",
-	[PopupOutcomeVariant.Success]: "alert-success",
-	[PopupOutcomeVariant.Danger]: "alert-danger",
-	[PopupOutcomeVariant.Secondary]: "alert-secondary",
+	[PopupOutcomeVariant.Info]: "border-border bg-muted text-foreground",
+	[PopupOutcomeVariant.Success]: "border-primary/20 bg-primary/10 text-foreground",
+	[PopupOutcomeVariant.Danger]: "border-destructive/20 bg-destructive/10 text-destructive",
+	[PopupOutcomeVariant.Secondary]: "border-border bg-background text-muted-foreground",
 };
 
 export function buildOutcomeAlertClass(variant: PopupOutcomeVariant): string {

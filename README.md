@@ -34,7 +34,7 @@
 
 上传之后会停留在封面位置,确认封面后可以提交.
 
-`pnpm package` 输出到 `release/`，两个商店使用同一份扩展包。
+`pnpm dev` 启动 WXT 开发模式（加载 `.output/chrome-mv3-dev`）；`pnpm build` 生成 `.output/chrome-mv3`；`pnpm package` 输出到 `release/`，两个商店使用同一份扩展包。
 
 ## 许可证
 

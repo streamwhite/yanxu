@@ -1,4 +1,4 @@
-const POPUP_HTML_PATH = "popup.html" as const;
+const POPUP_HTML_PATH = "control.html" as const;
 const POPUP_WINDOW_WIDTH_PX = 420 as const;
 const POPUP_WINDOW_HEIGHT_PX = 640 as const;
 

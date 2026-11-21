@@ -5,4 +5,6 @@ coverage/
 .DS_Store
 *.log
 .env
+.output/
+.wxt/
 .vscode/chrome-profile-dev/

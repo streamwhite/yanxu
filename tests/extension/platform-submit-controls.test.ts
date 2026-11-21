@@ -8,7 +8,7 @@ import {
   SUBMIT_ALL_PLATFORMS_BUTTON_ID,
 } from "../../extension/src/popup/platform-submit-controls";
 
-const POPUP_HTML_PATH = "extension/popup.html";
+const POPUP_HTML_PATH = "entrypoints/control/App.tsx";
 
 describe("platform submit labels", () => {
   it("keeps the busy label short", () => {

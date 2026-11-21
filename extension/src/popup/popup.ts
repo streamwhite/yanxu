@@ -23,11 +23,9 @@ import {
 } from "../shared/browser-file-source.js";
 import { formatBrowserFileSourceStatus, isPermissionRestoreRequired } from "./browser-file-source-status.js";
 import {
-  resolveChannelsSubmitBatchConfig,
-  STORAGE_KEY_CHANNELS_SUBMIT_BATCH_INTERVAL_SECONDS,
-  STORAGE_KEY_CHANNELS_SUBMIT_BATCH_SIZE,
   type ChannelsSubmitBatchConfig,
 } from "../shared/channels-submit-batch-config.js";
+import { loadChannelsSubmitBatchSettings } from "../shared/extension-settings.js";
 import {
   DEFAULT_FIELDS_SETTLE_MS,
 } from "../shared/fields-settle-config.js";
@@ -81,7 +79,7 @@ function setOutcome(text: string, variant?: PopupOutcomeVariant): void {
   const resolvedVariant = variant ?? inferOutcomeVariant(text);
   out.textContent = text;
   out.className = buildOutcomeAlertClass(resolvedVariant);
-  out.classList.remove("d-none");
+  out.classList.remove("hidden");
 }
 
 async function copyBatchProgressLog(progressLog: HTMLElement): Promise<void> {
@@ -104,23 +102,6 @@ function openOptionsForPermissionRestore(): void {
   void chrome.runtime.openOptionsPage();
 }
 
-function readStoredNumber(value: unknown): number | undefined {
-  return typeof value === "number" ? value : undefined;
-}
-
-async function loadChannelsSubmitBatchConfig(): Promise<ChannelsSubmitBatchConfig> {
-  const stored = await chrome.storage.local.get([
-    STORAGE_KEY_CHANNELS_SUBMIT_BATCH_SIZE,
-    STORAGE_KEY_CHANNELS_SUBMIT_BATCH_INTERVAL_SECONDS,
-  ]);
-  return resolveChannelsSubmitBatchConfig({
-    batchSize: readStoredNumber(stored[STORAGE_KEY_CHANNELS_SUBMIT_BATCH_SIZE]),
-    batchIntervalSeconds: readStoredNumber(
-      stored[STORAGE_KEY_CHANNELS_SUBMIT_BATCH_INTERVAL_SECONDS],
-    ),
-  });
-}
-
 async function wakeServiceWorker(): Promise<void> {
   await sendPingToServiceWorker();
 }
@@ -132,7 +113,7 @@ async function runRuntimeBatchAction(
   busyLabel: string,
   successLabel: string,
   progressContainer: HTMLElement | null,
-): Promise<void> {
+): Promise<ApplyJobFromRuntimeResult> {
   setOutcome(busyLabel, PopupOutcomeVariant.Info);
   button.disabled = true;
 
@@ -156,7 +137,7 @@ async function runRuntimeBatchAction(
     if (result.ok === true) {
       const label = result.message ? `${successLabel} ${result.message}` : successLabel;
       setOutcome(label, PopupOutcomeVariant.Success);
-      return;
+      return result;
     }
 
     setOutcome(
@@ -164,9 +145,11 @@ async function runRuntimeBatchAction(
       PopupOutcomeVariant.Danger,
     );
     if (isPermissionRestoreRequired(result.code)) openOptionsForPermissionRestore();
+    return result;
   } catch (error: unknown) {
     const detail = error instanceof Error ? error.message : "unexpected_error";
     setOutcome(`失败：${detail}`, PopupOutcomeVariant.Danger);
+    return { ok: false, code: "unexpected_error", message: detail };
   } finally {
     stopListen();
     if (progressContainer) {
@@ -239,7 +222,7 @@ async function runRuntimeSubmitAllPlatformsAction(
 async function runSubmitAllPlatformsWithStoredSettings(
   submitButton: HTMLButtonElement,
 ): Promise<void> {
-  const channelsBatch = await loadChannelsSubmitBatchConfig();
+  const channelsBatch = await loadChannelsSubmitBatchSettings();
   await runRuntimeSubmitAllPlatformsAction(submitButton, channelsBatch);
 }
 
@@ -267,8 +250,8 @@ function syncBatchPlatformScopeUi(
   uploadAndFillAllTabsButton: HTMLButtonElement,
 ): void {
   const singlePlatform = isSinglePlatformScope(scope) ? scope : undefined;
-  batchPlatformScopeHelp.classList.toggle("d-none", singlePlatform === undefined);
-  platformItemSelectionSection.classList.toggle("d-none", singlePlatform === undefined);
+  batchPlatformScopeHelp.classList.toggle("hidden", singlePlatform === undefined);
+  platformItemSelectionSection.classList.toggle("hidden", singlePlatform === undefined);
   if (singlePlatform !== undefined) {
     batchPlatformScopeHelp.textContent = batchPlatformScopeSinglePlatformHelp(scope);
     platformItemSelectionLabelEl.textContent =
@@ -313,7 +296,7 @@ async function openUploadTabsForJob(
   return result;
 }
 
-async function bootstrap(): Promise<void> {
+export async function bootstrapPopupUi(): Promise<void> {
   const openBrowserFileSourceButton = byId("openBrowserFileSourceButton");
   const browserFileSourceStatus = byId("browserFileSourceStatus");
   const batchPlatformScopeSelect = byId("batchPlatformScopeSelect");
@@ -502,4 +485,3 @@ async function bootstrap(): Promise<void> {
   }
 }
 
-void bootstrap();

@@ -96,13 +96,25 @@ Service worker → content script:
 
 #### Dev workspace (watch + debug from the repo)
 
-Chromium **does not** auto-reload unpacked extensions when `extension/dist/*` changes. You still **reload once per successful rebuild** (fast: pin `chrome://extensions` or use a reloader shortcut). You **do not** re-“Load unpacked” every time.
+The extension is built with [WXT](https://wxt.dev) and the shared
+[`thallus`](https://www.npmjs.com/package/thallus) framework (installed from
+[`vendor/thallus-0.3.3.tgz`](vendor/thallus-0.3.3.tgz)).
 
-- **Watch everything:** [`pnpm dev`](package.json) runs two concurrent watchers:
-  - `tsc --watch` → [`packages/domain`](packages/domain) `dist/`
-  - [`esbuild --watch`](scripts/build-extension.mjs) → [`extension/dist`](extension/dist) (prints a line when a rebuild finishes)
-- **Editor integration:** [.vscode/tasks.json](.vscode/tasks.json) — default build task runs `pnpm dev` in a dedicated terminal. [.vscode/launch.json](.vscode/launch.json) — **Chrome: Bilibili + load extension** launches Chromium with `--load-extension=${workspaceFolder}/extension` and a **persistent** `userDataDir` under [`.vscode/chrome-profile-dev`](.vscode/launch.json).
-- **Inspect:** MV3 **service worker** → Extensions → your extension → “Service worker” → _inspect_. **Popup** → extension icon popup → inspect. **Content script** → normal page DevTools on the Bilibli tab.
+- **Watch everything:** [`pnpm dev`](package.json) starts WXT with HMR and a persistent
+  Chrome profile. WXT builds and loads the dev output from
+  `.output/chrome-mv3-dev`; production builds go to `.output/chrome-mv3`.
+- **One-shot build:** [`pnpm build`](package.json) builds `@yanxu/domain`, then runs
+  `wxt build`.
+- **Load unpacked:** select `.output/chrome-mv3` (after `pnpm build`), not the
+  `extension/` source directory.
+- **Editor integration:** [.vscode/tasks.json](.vscode/tasks.json) — default build task
+  runs `pnpm dev` in a dedicated terminal. [.vscode/launch.json](.vscode/launch.json) —
+  **Chrome: Bilibili + load extension** launches Chromium with
+  `--load-extension=${workspaceFolder}/.output/chrome-mv3` and a **persistent**
+  `userDataDir` under [`.vscode/chrome-profile-dev`](.vscode/launch.json).
+- **Inspect:** MV3 **service worker** → Extensions → your extension → “Service worker” →
+  _inspect_. **Control window** → its DevTools. **Content script** → normal page DevTools
+  on the platform tab.
 
 **“Message port closed” / long-running popup actions**
 
@@ -113,8 +125,10 @@ Chromium **does not** auto-reload unpacked extensions when `extension/dist/*` ch
 
 #### Build outputs
 
-- Workspace build: [`pnpm build`](package.json) builds `@yanxu/domain` and bundles `extension/dist/*` via [`scripts/build-extension.mjs`](scripts/build-extension.mjs)
-- Load unpacked: select the [`extension`](extension/manifest.json) directory (after `pnpm build`)
+- Workspace build: [`pnpm build`](package.json) builds `@yanxu/domain`, then runs
+  [`wxt build`](wxt.config.ts) → `.output/chrome-mv3`
+- Store packages: [`pnpm package`](package.json) zips the WXT output into `release/`
+- Load unpacked: select `.output/chrome-mv3` (after `pnpm build`)
 
 ## fields
 

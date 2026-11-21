@@ -1,0 +1,10 @@
+{
+	"extends": "./.wxt/tsconfig.json",
+	"compilerOptions": {
+		"strict": true,
+		"jsx": "react-jsx",
+		"paths": {
+			"@yanxu/domain": ["./packages/domain/src/index.ts"]
+		}
+	}
+}

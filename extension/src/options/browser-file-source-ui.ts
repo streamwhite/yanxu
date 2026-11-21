@@ -36,20 +36,20 @@ async function renderStatus(
 
 	if (!jobFile && !assetsDir) {
 		status.textContent = "尚未选择任务文件和素材文件夹。";
-		restoreButton.classList.add("d-none");
-		clearButton.classList.add("d-none");
+		restoreButton.classList.add("hidden");
+		clearButton.classList.add("hidden");
 		return;
 	}
 	if (!jobFile) {
 		status.textContent = `素材文件夹：${assetsDir?.name ?? ""}；请选择任务文件。`;
-		restoreButton.classList.add("d-none");
-		clearButton.classList.remove("d-none");
+		restoreButton.classList.add("hidden");
+		clearButton.classList.remove("hidden");
 		return;
 	}
 	if (!assetsDir) {
 		status.textContent = `任务：${jobFile.name}；请选择素材文件夹。`;
-		restoreButton.classList.add("d-none");
-		clearButton.classList.remove("d-none");
+		restoreButton.classList.add("hidden");
+		clearButton.classList.remove("hidden");
 		return;
 	}
 
@@ -66,9 +66,9 @@ async function renderStatus(
 	const jobPath = summary?.jobAbsolutePath ?? jobFile.name;
 	status.textContent = `任务：${jobPath}；素材文件夹：${assetsPath}`;
 	const needsRestore = jobPermission !== "granted" || assetsPermission !== "granted";
-	restoreButton.classList.toggle("d-none", !needsRestore);
+	restoreButton.classList.toggle("hidden", !needsRestore);
 	if (needsRestore) restoreButton.focus();
-	clearButton.classList.remove("d-none");
+	clearButton.classList.remove("hidden");
 }
 
 async function chooseJobFile(
