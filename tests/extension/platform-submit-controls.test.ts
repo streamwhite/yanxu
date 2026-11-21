@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
+import { Platform } from "@yanxu/domain";
 import { resolveChannelsSubmitBatchConfig } from "../../extension/src/shared/channels-submit-batch-config";
 import {
   allPlatformsSubmitBusyLabel,
+  allPlatformsSubmitFailureLabel,
   allPlatformsSubmitSuccessLabel,
   SUBMIT_ALL_PLATFORMS_BUTTON_ID,
 } from "../../extension/src/popup/platform-submit-controls";
@@ -9,20 +11,39 @@ import {
 const POPUP_HTML_PATH = "extension/popup.html";
 
 describe("platform submit labels", () => {
-  const channelsBatch = resolveChannelsSubmitBatchConfig({
-    batchSize: 4,
-    batchIntervalSeconds: 3,
+  it("keeps the busy label short", () => {
+    expect(allPlatformsSubmitBusyLabel()).toBe("正在提交…");
   });
 
-  it("describes bilibili, douyin, then batched 视频号 in busy label", () => {
-    expect(allPlatformsSubmitBusyLabel(channelsBatch)).toContain("bilibili、douyin");
-    expect(allPlatformsSubmitBusyLabel(channelsBatch)).toContain("每批 4 个");
-    expect(allPlatformsSubmitBusyLabel(channelsBatch)).toContain("间隔 3 秒");
+  it("reports success without batch details", () => {
+    expect(allPlatformsSubmitSuccessLabel()).toBe("提交成功。");
   });
 
-  it("mentions all platforms and 视频号 batch size in success label", () => {
-    expect(allPlatformsSubmitSuccessLabel(channelsBatch)).toContain("全部平台");
-    expect(allPlatformsSubmitSuccessLabel(channelsBatch)).toContain("每批 4 个");
+  it("tells the user where submission failed and how to fix it", () => {
+    const missingTabs = allPlatformsSubmitFailureLabel([
+      { platform: Platform.Bilibili, code: "no_platform_tabs", message: "No B站 upload tabs found" },
+    ]);
+    expect(missingTabs).toContain("B站");
+    expect(missingTabs).toContain("打开");
+    expect(missingTabs).not.toContain("no_platform_tabs");
+
+    const partial = allPlatformsSubmitFailureLabel([
+      {
+        platform: Platform.Channels,
+        code: "submit_partial_failed",
+        message: "tab 12: submit button not found",
+      },
+    ]);
+    expect(partial).toContain("视频号");
+    expect(partial).toContain("手动提交");
+    expect(partial).not.toContain("submit_partial_failed");
+  });
+
+  it("keeps the batch settings available for the submit request", () => {
+    expect(resolveChannelsSubmitBatchConfig({ batchSize: 4, batchIntervalSeconds: 3 })).toEqual({
+      batchSize: 4,
+      batchIntervalMs: 3_000,
+    });
   });
 });
 

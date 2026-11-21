@@ -35,11 +35,6 @@ type ParsedItem = {
 	markTag?: string;
 };
 
-function readExampleFile(name: string): File {
-	const bytes = readFileSync(`examples/${name}`);
-	return new File([new Uint8Array(bytes)], name);
-}
-
 describe("job file parsing", () => {
 	it("rejects CSV job files", async () => {
 		const file = new File(["名称\none"], "batch.csv", { type: "text/csv" });
@@ -51,10 +46,32 @@ describe("job file parsing", () => {
 		expect(parseJobFileText("batch.json", JSON.stringify(job))).toEqual(job);
 	});
 
-	it("parses the complete Chinese JSON example", async () => {
-		const source = readFileSync("examples/batch.job.example.json", "utf8");
+	it("parses Chinese-key JSON with every supported item field", async () => {
+		const source = JSON.stringify({
+			任务列表: [
+				{
+					名称: FULL_ITEM_NAME,
+					描述: "描述文字",
+					标签: ["标签A", "标签B"],
+					来源: "原创",
+					B站分区: "知识",
+					创作声明: "含AI生成内容",
+					创作声明授权: "内容为自制：未经作者允许，禁止转载",
+					视频号标注: "含AI生成内容",
+				},
+				{
+					名称: COVER_DISABLED_ITEM_NAME,
+					来源: "转载",
+					B站分区: "科技",
+					视频号标注: "内容为转载",
+				},
+				{ 名称: MINIMAL_ITEM_NAME },
+			],
+		});
 		const sourceJob = JSON.parse(source) as Record<string, unknown>;
-		const parsed = (await parseJobFile(readExampleFile("batch.job.example.json"))) as {
+		const parsed = (await parseJobFile(
+			new File([source], "batch.job.example.json", { type: "application/json" }),
+		)) as {
 			jobVersion: number;
 			assetsParentFolder: string;
 			items: ParsedItem[];

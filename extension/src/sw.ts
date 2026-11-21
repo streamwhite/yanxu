@@ -70,6 +70,10 @@ chrome.action.onClicked.addListener(() => {
 	void openOrFocusPopupWindow();
 });
 
+chrome.runtime.onInstalled.addListener((details) => {
+	if (details.reason === "install") void openOrFocusPopupWindow();
+});
+
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 	if (handleApplyProgressMessage(message)) return false;
 

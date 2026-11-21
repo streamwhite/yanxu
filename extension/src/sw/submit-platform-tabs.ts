@@ -23,7 +23,7 @@ export type SubmitPlatformTabsOptions = {
 
 function formatTabSubmitFailure(tabId: number, error: unknown): string {
 	const message = error instanceof Error ? error.message : "unexpected_error";
-	return `tab ${String(tabId)}: ${message}`;
+	return `标签页 ${String(tabId)}：${message}`;
 }
 
 async function submitOneTab(tabId: number, platform: PlatformId): Promise<void> {

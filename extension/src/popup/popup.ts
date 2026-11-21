@@ -37,9 +37,11 @@ import {
 } from "./batch-progress-log.js";
 import {
   allPlatformsSubmitBusyLabel,
+  allPlatformsSubmitFailureLabel,
   allPlatformsSubmitSuccessLabel,
   bindSubmitAllPlatformsButton,
   collectSubmitAllPlatformsButton,
+  type AllPlatformsSubmitFailure,
 } from "./platform-submit-controls.js";
 import {
   batchPlatformScopeOpeningLabel,
@@ -96,10 +98,6 @@ async function copyBatchProgressLog(progressLog: HTMLElement): Promise<void> {
     const detail = error instanceof Error ? error.message : "clipboard_write_failed";
     setOutcome(`复制失败：${detail}`, PopupOutcomeVariant.Danger);
   }
-}
-
-function setSubmitAllPlatformsTitle(button: HTMLButtonElement, channelsBatch: ChannelsSubmitBatchConfig): void {
-  button.title = allPlatformsSubmitBusyLabel(channelsBatch);
 }
 
 function openOptionsForPermissionRestore(): void {
@@ -187,10 +185,10 @@ async function runRuntimeSubmitAllPlatformsAction(
   submitButton: HTMLButtonElement,
   channelsBatch: ChannelsSubmitBatchConfig,
 ): Promise<void> {
-  setOutcome(allPlatformsSubmitBusyLabel(channelsBatch), PopupOutcomeVariant.Info);
+  setOutcome(allPlatformsSubmitBusyLabel(), PopupOutcomeVariant.Info);
   submitButton.disabled = true;
 
-  const failures: string[] = [];
+  const failures: AllPlatformsSubmitFailure[] = [];
 
   try {
     for (const platform of PLATFORM_IDS) {
@@ -215,23 +213,24 @@ async function runRuntimeSubmitAllPlatformsAction(
           );
 
         if (result.ok !== true) {
-          failures.push(`${platform} (${result.code}): ${result.message}`);
+          failures.push({
+            platform,
+            code: result.code,
+            message: result.message,
+          });
         }
       } catch (error: unknown) {
         const detail = error instanceof Error ? error.message : "unexpected_error";
-        failures.push(`${platform}: ${detail}`);
+        failures.push({ platform, code: "unexpected_error", message: detail });
       }
     }
 
     if (failures.length === 0) {
-      setOutcome(
-        allPlatformsSubmitSuccessLabel(channelsBatch),
-        PopupOutcomeVariant.Success,
-      );
+      setOutcome(allPlatformsSubmitSuccessLabel(), PopupOutcomeVariant.Success);
       return;
     }
 
-    setOutcome(`失败：${failures.join("; ")}`, PopupOutcomeVariant.Danger);
+    setOutcome(allPlatformsSubmitFailureLabel(failures), PopupOutcomeVariant.Danger);
   } finally {
     submitButton.disabled = false;
   }
@@ -497,9 +496,6 @@ async function bootstrap(): Promise<void> {
 
   const submitAllPlatformsButton = collectSubmitAllPlatformsButton();
   if (submitAllPlatformsButton) {
-    void loadChannelsSubmitBatchConfig().then((channelsBatch) => {
-      setSubmitAllPlatformsTitle(submitAllPlatformsButton, channelsBatch);
-    });
     bindSubmitAllPlatformsButton(submitAllPlatformsButton, () => {
       void runSubmitAllPlatformsWithStoredSettings(submitAllPlatformsButton);
     });
