@@ -36,6 +36,17 @@
 
 `pnpm dev` 启动 WXT 开发模式（加载 `.output/chrome-mv3-dev`）；`pnpm build` 生成 `.output/chrome-mv3`；`pnpm package` 输出到 `release/`，两个商店使用同一份扩展包。
 
+## 支持这个项目
+
+如果这个项目对你有帮助，欢迎通过以下方式支持它，来确保它继续良好和更好运行：
+
+- **赞助或捐赠**：支持项目持续维护和更新（后续开放）
+- **分享工具**：把它推荐给朋友、同事或社区
+- **Star 项目**：给项目点一个 Star
+- **参与贡献**：提交 Issue、改进文档、报告 Bug 或发起 Pull Request
+
+感谢你的支持！
+
 ## 许可证
 
 [Apache License 2.0](LICENSE)，版权归 Yanxu contributors 所有；分发时请一并保留 [NOTICE](NOTICE)。
